@@ -1,0 +1,12 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "cup": {
+      "$event": {
+        ".read": true,
+        ".write": "auth != null && (auth.token.email == 'ORGANISER_EMAIL_1' || auth.token.email == 'ORGANISER_EMAIL_2')"
+      }
+    }
+  }
+}
