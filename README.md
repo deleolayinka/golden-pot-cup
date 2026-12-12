@@ -1,6 +1,6 @@
-# Golden Pot Christmas Cup
+# Golden Pot Family Cup
 
-Competition control room and live leaderboard for the Golden Pot Christmas Cup.
+Competition control room and live leaderboard for the Golden Pot Family Cup.
 
 - `index.html`: the app. Opens on the participant view; organisers sign in from the Organisers tab.
 - `config.js`: Firebase connection settings for this event.
