@@ -50,6 +50,12 @@ body.proj .top{display:none}
 .board .ckbig{margin:8px auto 0;text-align:center}.board .ckbig .t{font:800 clamp(64px,14vw,160px)/1 'Baloo 2',sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.ck{padding:8px 12px;gap:8px}.ck .t{font-size:30px}}
 body.pub #tabs,body:not(.pub) #pubtabs{display:none}
+.hhlist{display:grid;gap:10px}
+.hh{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr) 86px auto;grid-template-areas:"lab sur mom kn act" "ad ad kd kd kd" "team team team team team";gap:6px 10px;padding:12px;border:1px solid var(--ln);border-radius:14px;background:var(--bg)}
+.hh.away{opacity:.6}.hf{display:grid;gap:2px;align-content:start}.hf>span{font-size:12.5px;font-weight:800;color:var(--mut)}.hf input,.hf select{width:100%;min-height:40px;padding:6px 9px}
+.c-lab{grid-area:lab}.c-sur{grid-area:sur}.c-mom{grid-area:mom}.c-kn{grid-area:kn}.c-act{grid-area:act}.c-ad{grid-area:ad}.c-kd{grid-area:kd}.c-team{grid-area:team}
+.c-team .chip{font-size:12.5px;padding:2px 8px}
+@media(max-width:760px){.hh{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"lab lab" "sur mom" "kn act" "ad ad" "kd kd" "team team"}}
 .phead{color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:10px}.phead h1{color:#fff;font-size:34px}.phead p{margin:4px 0 0;font-weight:700}
 .ptab td,.ptab th{padding:7px 10px}.ptab .box{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-radius:4px}.pteam{margin-bottom:24px}
 @media print{@page{margin:14mm}.top,#toast,#modal,.noprint,#clockbar{display:none!important}body{background:#fff!important;color:#000!important;font-size:11.5pt}.band{padding:0!important}.card{border:0;padding:0}
@@ -58,7 +64,7 @@ body.pub .xbtn{display:none}
 </style>
 <header class="top">
   <div class="tb">
-    <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="40" rx="15" ry="3.5" fill="#0006"/><path d="M8 18h32l-3 17a6 6 0 0 1-6 5H17a6 6 0 0 1-6-5z" fill="#e3a923"/><path d="M8 18h32l-.6 3.5H8.6z" fill="#fbd56b"/><rect x="5" y="15" width="38" height="5" rx="2.5" fill="#f4c443"/><path d="M4 22c-3 0-3 6 1 6M44 22c3 0 3 6-1 6" stroke="#e3a923" stroke-width="3" fill="none"/><path d="M15 15c0-6 18-6 18 0" fill="#c98d12"/><circle cx="24" cy="8" r="2.4" fill="#fbd56b"/><path d="M14 27h20" stroke="#c98d12" stroke-width="2"/></svg><span id="evName">Golden Pot Family Cup</span></div>
+    <a class="brand" href="./" id="home" title="Back to the main page" style="color:inherit;text-decoration:none"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="40" rx="15" ry="3.5" fill="#0006"/><path d="M8 18h32l-3 17a6 6 0 0 1-6 5H17a6 6 0 0 1-6-5z" fill="#e3a923"/><path d="M8 18h32l-.6 3.5H8.6z" fill="#fbd56b"/><rect x="5" y="15" width="38" height="5" rx="2.5" fill="#f4c443"/><path d="M4 22c-3 0-3 6 1 6M44 22c3 0 3 6-1 6" stroke="#e3a923" stroke-width="3" fill="none"/><path d="M15 15c0-6 18-6 18 0" fill="#c98d12"/><circle cx="24" cy="8" r="2.4" fill="#fbd56b"/><path d="M14 27h20" stroke="#c98d12" stroke-width="2"/></svg><span id="evName">Golden Pot Family Cup</span></a>
     <span id="sync" class="sm" style="font-weight:800"></span><div class="mini" id="mini" aria-live="polite"></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Sections">
@@ -381,9 +387,18 @@ function vRegister(){
     <label class="grid" style="gap:2px"><span class="sm"><b>Children's first names</b> (optional, separated by commas; the count above updates to match)</span><input name="knames" placeholder="e.g. Tobi, Ayo"></label>
     <label class="grid" style="gap:2px"><span class="sm"><b>Adult names</b> (optional, separated by commas)</span><input name="names" placeholder="e.g. Femi Adeyemi, Tola Adeyemi"></label>
     <div class="row"><button class="btn gold">Add household</button><span class="sm mut">${S.allocated?'Teams are already allocated, so new people join the team that keeps things balanced.':'People will be placed in teams when you allocate.'}</span></div></form>
-   <div class="card"><h2>Households</h2><div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Household</th><th>Mother</th><th>Family name for children</th><th>Adult names (comma separated)</th><th>Children</th><th>Children's first names</th><th>Teams</th><th>Here</th><th></th></tr></thead><tbody>
-   ${S.hh.map(h=>{const m=S.people.filter(p=>p.hh===h.id);const here=m.every(p=>p.present);return `<tr><td><input value="${esc(h.label)}" data-ch="hhLabel" data-id="${h.id}" aria-label="Household label" style="width:100%;min-width:170px"></td><td>${h.names.length>1?`<select data-ch="hhMom" data-id="${h.id}" aria-label="Mother">${h.names.map((n,i)=>`<option value="${i}" ${momIdx(h)===i?'selected':''}>${esc(n)}</option>`).join('')}</select>`:'<span class="sm mut">Single parent</span>'}</td><td><input value="${esc(h.sur||'')}" data-ch="hhSur" data-id="${h.id}" aria-label="Family name for children" placeholder="${esc(h.par||'')}" style="width:100%;min-width:120px"></td><td><input value="${esc(h.names.join(', '))}" data-ch="hhNames" data-id="${h.id}" aria-label="Adult names" style="width:100%;min-width:220px"></td><td><input type="number" min="0" max="20" value="${h.kids}" data-ch="hhKids" data-id="${h.id}" aria-label="Number of children" style="width:80px"></td><td><input value="${esc((h.kn||[]).join(', '))}" data-ch="hhKidNames" data-id="${h.id}" aria-label="Children's first names" placeholder="Leave blank for Child One, Child Two" style="width:100%;min-width:200px"></td><td><div class="ppl">${m.map(p=>p.team?`<span class="chip ${p.team}" title="${esc(p.name)}">${p.type==='kid'?'child':'adult'}</span>`:'').join('')||'<span class="sm mut">Not allocated</span>'}</div></td><td><input type="checkbox" ${here?'checked':''} data-ch="hhHere" data-id="${h.id}" aria-label="Household present" style="width:24px;height:24px"></td><td><button class="btn sm ghost" data-act="rmHH" data-id="${h.id}">Remove</button></td></tr>`}).join('')}
-   </tbody></table></div><p class="sm mut">Untick "Here" for a household that doesn't come: its members drop out of team counts and player draws, and the dashboard flags any imbalance.</p></div>
+   <div class="card"><h2>Households</h2><div class="hhlist" style="margin-top:10px">
+   ${S.hh.map(h=>{const m=S.people.filter(p=>p.hh===h.id);const here=m.every(p=>p.present);const F=(lab,inner,cls)=>`<label class="hf ${cls||''}"><span>${lab}</span>${inner}</label>`;return `<div class="hh${here?'':' away'}">
+    ${F('Household','<input value="'+esc(h.label)+'" data-ch="hhLabel" data-id="'+h.id+'">','c-lab')}
+    ${F('Family name for children','<input value="'+esc(h.sur||'')+'" data-ch="hhSur" data-id="'+h.id+'" placeholder="'+esc(h.par||'')+'">','c-sur')}
+    ${F('Mother',h.names.length>1?'<select data-ch="hhMom" data-id="'+h.id+'">'+h.names.map((n,i)=>'<option value="'+i+'" '+(momIdx(h)===i?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select>':'<span class="sm mut" style="padding:10px 0">Single parent</span>','c-mom')}
+    ${F('Children','<input type="number" min="0" max="20" value="'+h.kids+'" data-ch="hhKids" data-id="'+h.id+'">','c-kn')}
+    <div class="hf c-act"><span>Here</span><div class="row" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" ${here?'checked':''} data-ch="hhHere" data-id="${h.id}" aria-label="Household present" style="width:24px;height:24px;min-height:0"><button class="btn sm ghost" data-act="rmHH" data-id="${h.id}">Remove</button></div></div>
+    ${F('Adult names (comma separated)','<input value="'+esc(h.names.join(', '))+'" data-ch="hhNames" data-id="'+h.id+'">','c-ad')}
+    ${F("Children's first names (comma separated)",'<input value="'+esc((h.kn||[]).join(', '))+'" data-ch="hhKidNames" data-id="'+h.id+'" placeholder="Leave blank for Child One, Child Two">','c-kd')}
+    <div class="hf c-team"><span>Teams</span><div class="ppl">${m.map(p=>p.team?`<span class="chip ${p.team}" title="${esc(p.name)}">${esc(p.name.split(' ')[0])}</span>`:'').join('')||'<span class="sm mut">Not allocated</span>'}</div></div>
+   </div>`}).join('')}
+   </div><p class="sm mut">Untick "Here" for a household that doesn't come: its members drop out of team counts and player draws, and the dashboard flags any imbalance.</p></div>
   </div></section>`;
 }
 function vTeams(){
@@ -691,7 +706,7 @@ const CH={
   pubUrl(e){S.pubUrl=e.value.trim();commit('Link saved')},
   evName(e){S.event=e.value.trim()||S.event;commit()}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){e.preventDefault();ACT[b.dataset.act]?.(b,b.dataset.id,e);return}if(e.target.id==='modal'){closeM();render()}});
+document.addEventListener('click',e=>{if(e.target.closest('#home')){e.preventDefault();try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}location.reload();return}const b=e.target.closest('[data-act]');if(b){e.preventDefault();ACT[b.dataset.act]?.(b,b.dataset.id,e);return}if(e.target.id==='modal'){closeM();render()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ch)CH[t.dataset.ch]?.(t);if(t.id==='rov'){$('#rpts').style.display=t.checked?'':'none'}if(t.id==='bk'){$('#bp').value=BONUS[t.value][1]}if(t.id==='bkFile'&&t.files[0]){t.files[0].text().then(restore)}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){UI.q=e.target.value;$('#pbody').innerHTML=peopleRows()}if(e.target.id==='findme'){UI.find=e.target.value;$('#findres').innerHTML=findRows(UI.find)}});
 document.addEventListener('focusout',()=>{if(FB.pend){FB.pend=false;setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();else FB.pend=true},0)}});
